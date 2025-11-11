@@ -1,0 +1,58 @@
+@startuml
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam wrapWidth 200
+skinparam packageStyle rectangle
+title Hybrid A/B Classification for FLORA (AST + Local LLM via Ollama)
+
+package "User / CI" {
+  [Job Code\n(PySpark/Scala)] as Job
+}
+
+package "FLORA Extension" {
+  [Admission Controller] as AC
+  [Static Feature Extractor\n(AST / Tree-sitter)] as SFE
+  [Fusion & Decision\n(Heuristic + LLM verdict)] as FUSE
+}
+
+package "Local Inference" {
+  [LLM Client\n(HTTP -> Ollama)] as LLMCLIENT
+  [Ollama Runtime\n(localhost:11434)] as OLLAMA
+  [Lightweight LLM\n(Mistral 7B / Llama3 8B / Qwen7B)\nInference Only] as LLM
+}
+
+package "FLORA Core" {
+  [Resource Selection\n(Ranking/Config)] as FLORA_RS
+  [Cluster Config\n(Memory/Compute Profile)] as CFG
+}
+
+Job -down-> AC : submit(code, metadata)
+AC -down-> SFE : extract_features()
+SFE -right-> AC : features.json
+
+AC -down-> FUSE : features.json
+
+' optional LLM path
+FUSE -right-> LLMCLIENT : prompt(features ± snippets)
+LLMCLIENT -right-> OLLAMA : /api/chat
+OLLAMA -down-> LLM : run inference
+LLM -up-> OLLAMA
+OLLAMA -left-> LLMCLIENT : verdict JSON
+LLMCLIENT -left-> FUSE : {"class","confidence","signals"}
+
+FUSE -down-> FLORA_RS : final_class, score
+FLORA_RS -down-> CFG : pick best config
+
+' Notes
+note right of LLM
+  Small model, local only
+end note
+
+note bottom of FUSE
+  Modes:
+  • AST-only (fast path)
+  • LLM-only (semantic)
+  • Hybrid (weighted/logit)
+end note
+
+@enduml
