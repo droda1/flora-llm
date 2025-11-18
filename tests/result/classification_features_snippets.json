@@ -1,0 +1,141 @@
+{
+  "Grep": {
+    "class": "B",
+    "confidence": 0.9,
+    "signals": [
+      "single pass pipeline",
+      "no caching or reuse",
+      "no iterative training",
+      "minimal shuffles",
+      "clear ETL flow"
+    ],
+    "risk_flags": [],
+    "policy": {
+      "needs_review": false
+    }
+  },
+  "GroupByCount": {
+    "class": "B",
+    "confidence": 0.85,
+    "signals": [
+      "single pass ETL",
+      "no caching or reuse",
+      "three distinct actions",
+      "no loops or iteration",
+      "minimal shuffles"
+    ],
+    "risk_flags": [],
+    "policy": {
+      "needs_review": false
+    }
+  },
+  "Join": {
+    "class": "B",
+    "confidence": 0.85,
+    "signals": [
+      "single pass pipeline",
+      "no caching",
+      "no repeated actions",
+      "no iteration",
+      "minimal shuffles"
+    ],
+    "risk_flags": [],
+    "policy": {
+      "needs_review": false
+    }
+  },
+  "KMeans": {
+    "class": "A",
+    "confidence": 0.85,
+    "signals": [
+      "iterative ML with KMeans",
+      "single fit call",
+      "no caching",
+      "repeated actions not detected",
+      "heavy shuffle hints absent",
+      "memory-intensive algorithm"
+    ],
+    "risk_flags": [],
+    "policy": {
+      "needs_review": false
+    }
+  },
+  "LinearRegression": {
+    "class": "A",
+    "confidence": 0.85,
+    "signals": [
+      "cache() present on training data",
+      "fit() call with iterative ML",
+      "single pass with no repeated actions",
+      "no broadcast joins or coalesces",
+      "memory-intensive linear regression",
+      "training data persisted"
+    ],
+    "risk_flags": [],
+    "policy": {
+      "needs_review": false
+    }
+  },
+  "LogisticRegression": {
+    "class": "A",
+    "confidence": 0.85,
+    "signals": [
+      "cache() present",
+      "fit() call detected",
+      "iterative training hint",
+      "ML estimator LogisticRegression",
+      "repeated data access"
+    ],
+    "risk_flags": [],
+    "policy": {
+      "needs_review": false
+    }
+  },
+  "SelectWhereOrderBy": {
+    "class": "B",
+    "confidence": 0.85,
+    "signals": [
+      "single pass ETL flow",
+      "no caching or reuse",
+      "three distinct actions",
+      "no loops or iterations",
+      "no ML training",
+      "no heavy shuffles"
+    ],
+    "risk_flags": [],
+    "policy": {
+      "needs_review": false
+    }
+  },
+  "Sort": {
+    "class": "B",
+    "confidence": 0.9,
+    "signals": [
+      "single pass transform",
+      "no caching or reuse",
+      "sort followed by write",
+      "minimal actions",
+      "no iteration",
+      "no ML"
+    ],
+    "risk_flags": [],
+    "policy": {
+      "needs_review": false
+    }
+  },
+  "WordCount": {
+    "class": "B",
+    "confidence": 0.85,
+    "signals": [
+      "single pass pipeline",
+      "no caching or reuse",
+      "sort followed by write",
+      "minimal actions",
+      "no iteration",
+      "read-transform-write pattern"
+    ],
+    "policy": {
+      "needs_review": false
+    }
+  }
+}

@@ -411,21 +411,21 @@ def main():
               f"(confidence: {result.get('confidence', 0):.2f})")
     print("="*60 + "\n")
     
+    # Create a unique directory for this run
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    output_dir = Path(__file__).parent.parent / "tests" / "results" / f"run_{timestamp}"
+    output_dir.mkdir(parents=True, exist_ok=True)
+
     # Save results and create visualizations
     if results:
-        output_dir = Path(__file__).parent.parent / "tests" / "results"
-        output_dir.mkdir(parents=True, exist_ok=True)
-        
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        
         # Save results
-        csv_path = output_dir / f"classification_results_{timestamp}.csv"
-        json_path = output_dir / f"classification_results_{timestamp}.json"
+        csv_path = output_dir / "classification_results.csv"
+        json_path = output_dir / "classification_results.json"
         save_results_to_csv(results, csv_path)
         save_results_to_json(results, json_path)
         
         # Create visualizations
-        plots_dir = output_dir / f"plots_{timestamp}"
+        plots_dir = output_dir / "plots"
         print(f"\nCreating visualizations...")
         create_visualizations(results, plots_dir)
         
@@ -439,7 +439,31 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         job_name = sys.argv[1]
         entrypoint = sys.argv[2] if len(sys.argv) > 2 else "main"
-        test_classify_scala_fullcode(job_name, entrypoint)
+        result = test_classify_scala_fullcode(job_name, entrypoint, verbose=True)
+        if result:
+            # create per-run directory
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            output_dir = Path(__file__).parent.parent / "tests" / "results" / f"run_{timestamp}"
+            output_dir.mkdir(parents=True, exist_ok=True)
+
+            # save JSON
+            json_path = output_dir / f"{job_name}_result.json"
+            with open(json_path, "w", encoding="utf-8") as f:
+                json.dump({job_name: result}, f, indent=2)
+            print(f"✓ Result saved to {json_path}")
+
+            # save CSV if pandas is available via existing helper
+            try:
+                save_results_to_csv({job_name: result}, output_dir / f"{job_name}_result.csv")
+            except Exception:
+                # helper already prints warnings if pandas missing
+                pass
+
+            # create plots (will check dependencies inside)
+            plots_dir = output_dir / "plots"
+            print(f"\nCreating visualizations...")
+            create_visualizations({job_name: result}, plots_dir)
+            print(f"\n✓ All results and visualizations saved to {output_dir}")
     else:
         main()
 

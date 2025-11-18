@@ -1,0 +1,10 @@
+job_name,class,confidence,signals,risk_flags,needs_review
+Grep,B,0.95,single pass ETL; no caching or reuse; filter then write; no iteration or ML; minimal shuffles,,False
+GroupByCount,B,0.9,single pass ETL; no caching or reuse; no iteration; standard groupby agg; read-transform-write pattern; no ML or fit calls,,False
+Join,B,0.9,single pass ETL; no caching or reuse; no iteration; standard join pattern; read-transform-write flow,,False
+KMeans,A,0.85,iterative ML with KMeans; single fit() call; uses ML pipeline; no caching or reuse; heavy shuffle in clustering; cluster center computation,,False
+LinearRegression,A,0.85,single cache call; fit() on dataframe; linear regression training; memory caching used; no repeated actions; iterative algorithm,,False
+LogisticRegression,A,0.85,cache() call present; fit() call detected; iterative ML training; single DF reused; no unpersist calls,,False
+SelectWhereOrderBy,B,0.9,single pass ETL; no caching or reuse; no iteration or loops; simple filter and sort; read-transform-write pattern; no ML or repeated actions,,False
+Sort,B,0.9,single pass ETL; no caching or reuse; no iterative loops; sort followed by write; minimal memory ops,,False
+WordCount,B,0.9,single pass ETL; no caching or reuse; no iteration or loops; sort after count; read-transform-write pattern; no ML or fit calls,,False
