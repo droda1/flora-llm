@@ -1,0 +1,12 @@
+MODE: ${MODE}            # one of: FEATURES-ONLY | FEATURES+SNIPPETS | FULL-CODE
+LANG: ${LANG}            # pyspark | scala
+ENTRYPOINT: ${ENTRYPOINT}
+
+FEATURES:
+${FEATURES_JSON}
+
+SNIPPETS:
+${SNIPPETS}              # optional; include ≤ 200 lines total, top-K around cache/join/sort/fit/loops
+
+FULL_CODE:
+${FULL_CODE}             # optional; include only if short (<1500 tokens)

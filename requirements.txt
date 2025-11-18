@@ -1,0 +1,14 @@
+# Requirements for LLM Classifier and Tests
+# Core dependencies for classifier
+requests>=2.31.0
+
+# Dependencies for test visualization and analysis
+pandas>=2.0.0
+matplotlib>=3.7.0
+
+# Optional: for running tests with pytest
+pytest>=7.0.0
+
+# Note: The flora/ directory has its own requirements.txt for evaluation scripts
+# (numpy, pandas, scipy, matplotlib)
+
