@@ -3,56 +3,45 @@ skinparam componentStyle rectangle
 skinparam shadowing false
 skinparam wrapWidth 200
 skinparam packageStyle rectangle
-title Hybrid A/B Classification for FLORA (AST + Local LLM via Ollama)
+title Automated Job Classification for FLORA (Static Features + Local LLM)
 
-package "User / CI" {
-  [Job Code\n(PySpark/Scala)] as Job
+package "Inputs" {
+  [Spark Job Code\n(PySpark/Scala)] as Job
+  [FLORA Class Definitions\n(memory-demanding vs memory-yielding)] as Classes
 }
 
-package "FLORA Extension" {
-  [Admission Controller] as AC
+package "Classification (Main Contribution)" {
   [Static Feature Extractor\n(AST / Tree-sitter)] as SFE
-  [Fusion & Decision\n(Heuristic + LLM verdict)] as FUSE
+  [Prompt Builder\n(features ± snippets / full code)] as Prompt
+  [Prediction Parser\n(class + confidence)] as Parse
+  [Output\n(class label + confidence)] as Out
 }
 
 package "Local Inference" {
-  [LLM Client\n(HTTP -> Ollama)] as LLMCLIENT
   [Ollama Runtime\n(localhost:11434)] as OLLAMA
-  [Lightweight LLM\n(Mistral 7B / Llama3 8B / Qwen7B)\nInference Only] as LLM
+  [Lightweight LLM\n(local inference only)] as LLM
 }
 
-package "FLORA Core" {
-  [Resource Selection\n(Ranking/Config)] as FLORA_RS
-  [Cluster Config\n(Memory/Compute Profile)] as CFG
-}
+Job -down-> SFE : analyze(code)
+SFE -right-> Prompt : features.json
+Classes -down-> Prompt : classification criteria
 
-Job -down-> AC : submit(code, metadata)
-AC -down-> SFE : extract_features()
-SFE -right-> AC : features.json
-
-AC -down-> FUSE : features.json
-
-' optional LLM path
-FUSE -right-> LLMCLIENT : prompt(features ± snippets)
-LLMCLIENT -right-> OLLAMA : /api/chat
+Prompt -right-> OLLAMA : /api/chat (prompt)
 OLLAMA -down-> LLM : run inference
 LLM -up-> OLLAMA
-OLLAMA -left-> LLMCLIENT : verdict JSON
-LLMCLIENT -left-> FUSE : {"class","confidence","signals"}
-
-FUSE -down-> FLORA_RS : final_class, score
-FLORA_RS -down-> CFG : pick best config
+OLLAMA -down-> Parse : verdict JSON
+Parse -down-> Out : structured result
 
 ' Notes
-note right of LLM
+note bottom of LLM
   Small model, local only
 end note
 
-note bottom of FUSE
-  Modes:
-  • AST-only (fast path)
-  • LLM-only (semantic)
-  • Hybrid (weighted/logit)
+note bottom of Prompt
+  Inference modes:
+  • features-only
+  • features + snippets
+  • full-code analysis
 end note
 
 @enduml

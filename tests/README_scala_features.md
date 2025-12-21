@@ -123,14 +123,6 @@ python scala_static_features.py path/to/job.scala
 
 This will output a JSON dictionary with all extracted features.
 
-## Differences from PySpark Extractor
-
-The Scala feature extractor uses regex-based pattern matching instead of AST parsing (since Python doesn't have a built-in Scala AST parser). This means:
-- It may be less precise than the PySpark AST-based extractor
-- It handles common Scala Spark patterns well
-- It supports aliased imports (e.g., `LogisticRegression => LR`)
-- It detects method chaining patterns common in Scala
-
 ## Limitations
 
 - Loop detection is approximate (based on brace matching)
